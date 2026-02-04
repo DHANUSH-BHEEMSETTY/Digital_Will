@@ -17,6 +17,7 @@ import {
   Phone,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { MIN_LENGTHS } from "@/lib/validation";
@@ -31,7 +32,7 @@ import {
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, signIn, signUp, signInWithOtpPhone, loading: authLoading } = useAuth();
+  const { user, signIn, signUp, signInWithOtpPhone, loading: authLoading, adminLoading, isAdmin } = useAuth();
   const { t } = useTranslation();
   const isSignupPage = location.pathname === "/signup";
 
@@ -72,12 +73,12 @@ const Login = () => {
     setOtpSent(false);
   }, [location.pathname]);
 
-  // Redirect if already logged in
+  // Redirect if already logged in: wait for admin role check so admin credentials → admin panel, not user panel
   useEffect(() => {
-    if (user && !authLoading) {
-      navigate("/dashboard");
+    if (user && !authLoading && !adminLoading) {
+      navigate(isAdmin ? "/admin" : "/dashboard");
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, adminLoading, isAdmin, navigate]);
 
   const handleOtpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,6 +108,13 @@ const Login = () => {
 
     if (!isLogin && !fullName) {
       toast.error(t("login.enterFullName"));
+      return;
+    }
+
+    // Block signup for admin email – reserved for administration only
+    const adminEmail = import.meta.env.VITE_ADMIN_EMAIL as string | undefined;
+    if (!isLogin && adminEmail && email.trim().toLowerCase() === adminEmail.trim().toLowerCase()) {
+      toast.error("This email is reserved for administration. You cannot create an account with it.");
       return;
     }
 
@@ -161,16 +169,36 @@ const Login = () => {
 
     try {
       if (isLogin) {
-        const { error } = await signIn(email, password);
+        const { data, error } = await signIn(email, password);
         if (error) {
+          // Only show invalid/error when Supabase actually rejects the credentials
           if (error.message.includes("Invalid login credentials")) {
             toast.error(t("login.invalidCredentials"));
           } else {
             toast.error(error.message);
           }
         } else {
+          // Valid credentials – redirect by EMAIL only (password is never checked for admin vs user).
+          // Same password on user and admin accounts is fine; Supabase validates each email+password pair.
+          const sessionUser = data?.user;
+          if (sessionUser?.id) {
+            const { error: insertError } = await supabase.from("login_activity").insert({
+              user_id: sessionUser.id,
+              email: sessionUser.email ?? email,
+              logged_at: new Date().toISOString(),
+            });
+            if (insertError) console.warn("Login activity record failed (admin panel may not show this login):", insertError.message);
+          }
           toast.success(t("login.welcomeBackToast"));
-          navigate("/dashboard");
+          // Redirect: if user is in admin_emails (super admin or created admin) → /admin, else dashboard
+          const loginEmail = (sessionUser?.email ?? email).trim().toLowerCase();
+          const envAdminEmail = (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim().toLowerCase();
+          let isAdminUser = envAdminEmail && loginEmail === envAdminEmail; // fallback: .env admin always → /admin
+          if (!isAdminUser) {
+            const { data: adminList } = await supabase.from("admin_emails").select("email").catch(() => ({ data: null }));
+            isAdminUser = adminList?.some((r) => (r.email ?? "").trim().toLowerCase() === loginEmail) ?? false;
+          }
+          navigate(isAdminUser ? "/admin" : "/dashboard");
         }
       } else {
         const { error } = await signUp(email, password, fullName, mobile || undefined);
@@ -182,7 +210,14 @@ const Login = () => {
           }
         } else {
           toast.success(t("login.accountCreated"));
-          navigate("/dashboard");
+          const signupEmail = email.trim().toLowerCase();
+          const envAdminEmail = (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim().toLowerCase();
+          let isAdminUser = envAdminEmail && signupEmail === envAdminEmail;
+          if (!isAdminUser) {
+            const { data: adminList } = await supabase.from("admin_emails").select("email").catch(() => ({ data: null }));
+            isAdminUser = adminList?.some((r) => (r.email ?? "").trim().toLowerCase() === signupEmail) ?? false;
+          }
+          navigate(isAdminUser ? "/admin" : "/dashboard");
         }
       }
     } catch (err) {
@@ -192,7 +227,7 @@ const Login = () => {
     }
   };
 
-  if (authLoading) {
+  if (authLoading || (user && adminLoading)) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-gold" />

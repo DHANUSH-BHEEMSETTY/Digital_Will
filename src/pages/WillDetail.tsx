@@ -18,7 +18,6 @@ import {
   Play,
   Download,
 } from "lucide-react";
-import Header from "@/components/layout/Header";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
@@ -168,11 +167,8 @@ const WillDetail = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="pt-24 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-gold" />
-        </div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-gold" />
       </div>
     );
   }
@@ -180,8 +176,7 @@ const WillDetail = () => {
   if (!will) {
     return (
       <div className="min-h-screen bg-background">
-        <Header />
-        <main className="pt-24 pb-12 px-4">
+        <main className="p-6 pb-12">
           <div className="container mx-auto max-w-4xl text-center">
             <AlertCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
             <h1 className="heading-section text-foreground mb-2">
@@ -206,9 +201,7 @@ const WillDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-
-      <main className="pt-24 pb-12 px-4">
+      <main className="p-6 pb-12">
         <div className="container mx-auto max-w-4xl">
           {/* Back Button */}
           <Link

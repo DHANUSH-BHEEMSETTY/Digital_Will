@@ -13,7 +13,7 @@ const Header = () => {
   const [profileIconError, setProfileIconError] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, signOut, loading } = useAuth();
+  const { user, signOut, loading, isAdmin, isSuperAdmin } = useAuth();
   const { t } = useTranslation();
 
   const navLinks = [
@@ -67,6 +67,14 @@ const Header = () => {
           <div className="hidden md:flex items-center gap-4">
             {!loading && user ? (
               <>
+                {isAdmin && (
+                  <Link to="/admin">
+                    <Button variant="outline" size="sm" className="gap-1.5">
+                      <Shield className="w-4 h-4" />
+                      {isSuperAdmin ? "Super Admin" : "Admin"}
+                    </Button>
+                  </Link>
+                )}
                 <Link to="/dashboard">
                   <Button variant="ghost" size="sm">
                     {t("header.dashboard")}
@@ -144,9 +152,17 @@ const Header = () => {
               <div className="py-2">
                 <LanguageSwitcher showText={true} />
               </div>
-              <div className="flex flex-col gap-2 pt-4 border-t border-border">
+                <div className="flex flex-col gap-2 pt-4 border-t border-border">
                 {!loading && user ? (
                   <>
+                    {isAdmin && (
+                      <Link to="/admin" onClick={() => setMobileMenuOpen(false)}>
+                        <Button variant="outline" className="w-full gap-2">
+                          <Shield className="w-4 h-4" />
+                          {isSuperAdmin ? "Super Admin" : "Admin"}
+                        </Button>
+                      </Link>
+                    )}
                     <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)}>
                       <Button variant="outline" className="w-full">
                         {t("header.dashboard")}

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -140,6 +139,11 @@ const Account = () => {
       const phone = normalizePhone(trimmed);
       const { error } = await supabase.auth.updateUser({ data: { phone } });
       if (error) throw error;
+      await ensureProfile();
+      await supabase
+        .from("profiles")
+        .update({ phone, updated_at: new Date().toISOString() })
+        .eq("user_id", user!.id);
       toast.success(t("account.phoneSaved") || "Mobile number saved.");
       setPhoneInput("");
     } catch {
@@ -159,8 +163,7 @@ const Account = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-      <main className="pt-24 pb-12 px-4">
+      <main className="p-6 pb-12">
         <div className="container mx-auto max-w-lg">
           <Link to="/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6">
             <ArrowLeft className="w-4 h-4" />

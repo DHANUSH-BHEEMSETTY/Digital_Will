@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Shield, Heart } from "lucide-react";
+import { Shield } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 const Footer = () => {
@@ -58,12 +58,9 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-primary-foreground/20 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="pt-8 border-t border-primary-foreground/20">
           <p className="text-sm text-primary-foreground/60">
             {t("footer.allRightsReserved", { year: new Date().getFullYear() })}
-          </p>
-          <p className="text-sm text-primary-foreground/60 flex items-center gap-1">
-            {t("footer.madeWith")} <Heart className="w-4 h-4 text-gold" /> {t("footer.forPeaceOfMind")}
           </p>
         </div>
       </div>

@@ -14,7 +14,7 @@ const About = () => {
     {
       icon: Heart,
       title: "Compassionate Service",
-      description: "We understand the emotional importance of legacy planning and treat every user with care.",
+      description: "We understand the emotional importance of will planning and treat every user with care.",
     },
     {
       icon: Users,
@@ -57,13 +57,13 @@ const About = () => {
               </div>
               
               <h1 className="heading-display text-foreground mb-6">
-                Securing Legacies, One Will at a Time
+                Securing Wills, One Will at a Time
               </h1>
               
               <p className="body-large text-muted-foreground mb-8">
                 Digital Will was founded with a simple mission: to make estate planning accessible, 
                 secure, and meaningful for everyone. We believe that everyone deserves peace of mind 
-                when it comes to protecting their legacy and ensuring their wishes are honored.
+                when it comes to protecting their will and ensuring their wishes are honored.
               </p>
             </motion.div>
           </div>
@@ -120,7 +120,7 @@ const About = () => {
                   </p>
                   <p>
                     Today, Digital Will serves thousands of families worldwide, helping them secure 
-                    their legacies with confidence. We're proud of what we've built, but we're even 
+                    their wills with confidence. We're proud of what we've built, but we're even 
                     more excited about what's to come as we continue to innovate and improve.
                   </p>
                 </div>
@@ -143,7 +143,7 @@ const About = () => {
                   Our Mission
                 </h2>
                 <p className="body-large text-muted-foreground max-w-2xl mx-auto">
-                  To empower individuals and families to protect their legacies with confidence, 
+                  To empower individuals and families to protect their wills with confidence, 
                   ensuring that their wishes are documented, secure, and accessible to those who 
                   matter most.
                 </p>
@@ -159,7 +159,7 @@ const About = () => {
                   Our Vision
                 </h3>
                 <p className="body-large text-muted-foreground max-w-2xl mx-auto">
-                  A world where every person has the tools and confidence to plan their legacy, 
+                  A world where every person has the tools and confidence to plan their will, 
                   leaving behind not just assets, but peace of mind for their loved ones.
                 </p>
               </motion.div>
@@ -292,7 +292,7 @@ const About = () => {
                       Address
                     </h3>
                     <p className="text-sm text-muted-foreground">
-                      123 Legacy Street<br />
+                      123 Will Street<br />
                       San Francisco, CA 94105
                     </p>
                     <p className="text-xs text-muted-foreground mt-2 italic">

@@ -17,7 +17,6 @@ import {
   CameraOff,
   Loader2,
 } from "lucide-react";
-import Header from "@/components/layout/Header";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -238,9 +237,7 @@ const CreateVideoWill = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-
-      <main className="pt-24 pb-12 px-4">
+      <main className="p-6 pb-12">
         <div className="container mx-auto max-w-3xl">
           {/* Back Button */}
           <Link to="/create" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6">

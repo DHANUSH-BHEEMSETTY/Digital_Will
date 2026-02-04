@@ -15,7 +15,6 @@ import {
   Loader2,
   Save,
 } from "lucide-react";
-import Header from "@/components/layout/Header";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -261,9 +260,7 @@ const CreateChatWill = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <Header />
-
-      <main className="flex-1 pt-24 pb-4 px-4 flex flex-col">
+      <main className="flex-1 p-6 pb-4 flex flex-col">
         <div className="container mx-auto max-w-3xl flex-1 flex flex-col">
           {/* Back Button */}
           <Link to="/create" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4">

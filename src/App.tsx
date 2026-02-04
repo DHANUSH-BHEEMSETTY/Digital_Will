@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import AdminProtectedRoute from "@/components/AdminProtectedRoute";
 import Index from "./pages/Index";
 import HowItWorks from "./pages/HowItWorks";
 import Pricing from "./pages/Pricing";
@@ -24,11 +25,18 @@ import WillDetail from "./pages/WillDetail";
 import Confirmation from "./pages/Confirmation";
 import Reminders from "./pages/Reminders";
 import Account from "./pages/Account";
+import WillManagement from "./pages/WillManagement";
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import VerifyRecipient from "./pages/VerifyRecipient";
 import NotFound from "./pages/NotFound";
+import AdminLayout, { AdminDashboardContent } from "./pages/AdminDashboard";
+import AdminAccount from "./pages/AdminAccount";
+import AdminUserManagement from "./pages/AdminUserManagement";
+import AdminAnalyticsReports from "./pages/AdminAnalyticsReports";
+import AdminSettings from "./pages/AdminSettings";
+import UserLayout from "./components/layout/UserLayout";
 
 const queryClient = new QueryClient();
 
@@ -52,18 +60,28 @@ const App = () => (
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verify-recipient" element={<VerifyRecipient />} />
-            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-            <Route path="/create" element={<ProtectedRoute><CreateWill /></ProtectedRoute>} />
-            <Route path="/create/audio" element={<ProtectedRoute><CreateAudioWill /></ProtectedRoute>} />
-            <Route path="/create/video" element={<ProtectedRoute><CreateVideoWill /></ProtectedRoute>} />
-            <Route path="/create/chat" element={<ProtectedRoute><CreateChatWill /></ProtectedRoute>} />
-            <Route path="/assets" element={<ProtectedRoute><AssetManagement /></ProtectedRoute>} />
-            <Route path="/recipients" element={<ProtectedRoute><Recipients /></ProtectedRoute>} />
-            <Route path="/review" element={<ProtectedRoute><ReviewWill /></ProtectedRoute>} />
-            <Route path="/will/:id" element={<ProtectedRoute><WillDetail /></ProtectedRoute>} />
-            <Route path="/confirmation" element={<ProtectedRoute><Confirmation /></ProtectedRoute>} />
-            <Route path="/reminders" element={<ProtectedRoute><Reminders /></ProtectedRoute>} />
-            <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
+            <Route element={<ProtectedRoute><UserLayout /></ProtectedRoute>}>
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="wills" element={<WillManagement />} />
+              <Route path="create" element={<CreateWill />} />
+              <Route path="create/audio" element={<CreateAudioWill />} />
+              <Route path="create/video" element={<CreateVideoWill />} />
+              <Route path="create/chat" element={<CreateChatWill />} />
+              <Route path="assets" element={<AssetManagement />} />
+              <Route path="recipients" element={<Recipients />} />
+              <Route path="review" element={<ReviewWill />} />
+              <Route path="will/:id" element={<WillDetail />} />
+              <Route path="confirmation" element={<Confirmation />} />
+              <Route path="reminders" element={<Reminders />} />
+              <Route path="account" element={<Account />} />
+            </Route>
+            <Route path="/admin" element={<AdminProtectedRoute><AdminLayout /></AdminProtectedRoute>}>
+              <Route index element={<AdminDashboardContent />} />
+              <Route path="users" element={<AdminUserManagement />} />
+              <Route path="analytics" element={<AdminAnalyticsReports />} />
+              <Route path="account" element={<AdminAccount />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

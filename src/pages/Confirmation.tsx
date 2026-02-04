@@ -11,7 +11,6 @@ import {
   Mail,
   Calendar,
 } from "lucide-react";
-import Header from "@/components/layout/Header";
 
 const Confirmation = () => {
   const nextSteps = [
@@ -40,9 +39,7 @@ const Confirmation = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-      
-      <main className="pt-24 pb-12 px-4">
+      <main className="p-6 pb-12">
         <div className="container mx-auto max-w-3xl">
           {/* Success Animation */}
           <motion.div

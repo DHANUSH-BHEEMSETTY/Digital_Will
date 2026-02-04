@@ -13,7 +13,6 @@ import {
   Clock,
   Sparkles,
 } from "lucide-react";
-import Header from "@/components/layout/Header";
 
 type Method = "audio" | "video" | "chat" | null;
 
@@ -59,9 +58,7 @@ const CreateWill = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-      
-      <main className="pt-24 pb-12 px-4">
+      <main className="p-6 pb-12">
         <div className="container mx-auto max-w-4xl">
           {/* Back Button */}
           <Link to="/dashboard" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6">

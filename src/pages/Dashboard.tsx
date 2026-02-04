@@ -31,7 +31,6 @@ import {
   Edit3,
   X,
 } from "lucide-react";
-import Header from "@/components/layout/Header";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
@@ -422,20 +421,15 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="pt-24 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-gold" />
-        </div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-gold" />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-      
-      <main className="pt-24 pb-12 px-4">
+      <main className="p-6 pb-12">
         <div className="container mx-auto max-w-6xl">
           {/* Welcome Header */}
           <motion.div
@@ -610,25 +604,25 @@ const Dashboard = () => {
 
             {/* Asset Value Distribution by Recipients */}
             {recipientValueData.length > 0 && (
-              <Card className="card-elevated border-2 border-border/50">
-                <CardHeader className="pb-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="flex items-center gap-3 text-xl">
-                        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-gold to-gold-light flex items-center justify-center">
+              <Card className="card-elevated border-2 border-border/50 mt-8">
+                <CardHeader className="pb-4 pt-6 px-6">
+                  <div className="flex items-center justify-between flex-wrap gap-4">
+                    <div className="space-y-2">
+                      <CardTitle className="flex items-center gap-3 text-xl flex-wrap">
+                        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-gold to-gold-light flex items-center justify-center shrink-0">
                           <Users className="w-5 h-5 text-primary" />
                         </div>
-                        <span>{t("dashboard.assetValueByRecipients") || "Asset Value Distribution by Recipients"}</span>
+                        <span>{t("dashboard.assetValueByRecipients")}</span>
                       </CardTitle>
-                      <CardDescription className="mt-2 text-base">
-                        {t("dashboard.totalValueAllocated", { 
-                          value: formatINR(recipientValueData.reduce((sum, item) => sum + item.value, 0)) 
-                        }) || `Total value allocated: ${formatINR(recipientValueData.reduce((sum, item) => sum + item.value, 0))}`}
+                      <CardDescription className="text-base">
+                        {t("dashboard.totalValueAllocated", {
+                          value: formatINR(recipientValueData.reduce((sum, item) => sum + item.value, 0)),
+                        })}
                       </CardDescription>
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent className="pt-2">
+                <CardContent className="pt-2 px-6 pb-6">
                   <ChartContainer config={chartConfig} className="h-[320px] w-full">
                     <BarChart 
                       data={recipientValueData}

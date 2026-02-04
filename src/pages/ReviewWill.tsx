@@ -19,7 +19,6 @@ import {
   Video,
   MessageSquare,
 } from "lucide-react";
-import Header from "@/components/layout/Header";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -245,20 +244,15 @@ const ReviewWill = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="pt-24 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-gold" />
-        </div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-gold" />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
-
-      <main className="pt-24 pb-12 px-4">
+      <main className="p-6 pb-12">
         <div className="container mx-auto max-w-4xl">
           {/* Back Button */}
           <Link to="/recipients" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6">

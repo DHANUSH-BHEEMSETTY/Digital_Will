@@ -109,28 +109,73 @@ export type Database = {
           },
         ]
       }
+      admin_emails: {
+        Row: {
+          email: string
+          role: "super_admin" | "admin"
+          created_at: string
+        }
+        Insert: {
+          email: string
+          role?: "super_admin" | "admin"
+          created_at?: string
+        }
+        Update: {
+          email?: string
+          role?: "super_admin" | "admin"
+          created_at?: string
+        }
+        Relationships: []
+      }
+      login_activity: {
+        Row: {
+          id: string
+          user_id: string
+          email: string | null
+          logged_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          email?: string | null
+          logged_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          email?: string | null
+          logged_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           created_at: string
+          email: string | null
           full_name: string | null
           id: string
+          phone: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          email?: string | null
           full_name?: string | null
           id?: string
+          phone?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
+          email?: string | null
           full_name?: string | null
           id?: string
+          phone?: string | null
           updated_at?: string
           user_id?: string
         }

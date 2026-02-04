@@ -151,7 +151,7 @@
     "alreadyHaveAccount": "Already have an account?",
     "signUp": "Sign up",
     "signInLink": "Sign in",
-    "secureYourLegacy": "Secure Your Legacy Today",
+    "secureYourLegacy": "Secure Your Will Today",
     "joinThousands": "Join thousands of families who trust Digital Will to protect what matters most.",
     "fillAllFields": "Please fill in all required fields",
     "enterFullName": "Please enter your full name",
@@ -181,8 +181,8 @@
   "resetPassword": { "passwordsDoNotMatch": "Passwords do not match", "passwordLeaked": "This password has been found in a data breach. Please choose a different password.", "passwordLeakedMultiple": "This password has been found in multiple data breaches and is not secure. Please choose a different password.", "unexpectedError": "An unexpected error occurred" },
   "hero": {
     "trustedBy": "Trusted by 50,000+ families",
-    "yourLegacy": "Your Legacy,",
-    "securedForever": "Secured Forever",
+    "yourLegacy": "Your Will,",
+    "securedForever": "Secured Today",
     "createManageShare": "Create, manage, and share your digital will with complete peace of mind. Record your last wishes via audio, video, or chat—all encrypted and legally guided.",
     "startYourWill": "Start Your Will",
     "watchDemo": "Watch Demo",
@@ -200,7 +200,7 @@
     "demoDescription": "Watch how Digital Will helps you create and manage your digital will."
   },
   "footer": {
-    "description": "Secure your legacy with modern digital will management. Peace of mind for you and your loved ones.",
+    "description": "Secure your will with modern digital will management. Peace of mind for you and your loved ones.",
     "product": "Product",
     "company": "Company",
     "legal": "Legal",
@@ -220,12 +220,12 @@
     "madeWith": "Made with",
     "forPeaceOfMind": "for your peace of mind"
   },
-  "features": { "title": "Features", "subtitle": "Everything You Need to Secure Your Legacy", "description": "Create your digital will in the way that feels most natural to you—audio, video, or text.", "audioRecording": "Audio Recording", "audioDescription": "Record your wishes naturally with your voice. Our AI transcribes and organizes everything.", "videoMessages": "Video Messages", "videoDescription": "Create personal video messages for your loved ones to be shared when the time is right.", "chatInterface": "Chat Interface", "chatDescription": "Prefer typing? Our guided chat helps you create your will step by step.", "assetManagement": "Asset Management", "assetDescription": "Organize and categorize all your assets—property, investments, digital assets, and more.", "recipientPortal": "Recipient Portal", "recipientDescription": "Secure access for beneficiaries with verification and controlled release of information.", "smartNotifications": "Smart Notifications", "notificationsDescription": "Automated reminders to keep your will updated and notify recipients when needed." },
+  "features": { "title": "Features", "subtitle": "Everything You Need to Secure Your Will", "description": "Create your digital will in the way that feels most natural to you—audio, video, or text.", "audioRecording": "Audio Recording", "audioDescription": "Record your wishes naturally with your voice. Our AI transcribes and organizes everything.", "videoMessages": "Video Messages", "videoDescription": "Create personal video messages for your loved ones to be shared when the time is right.", "chatInterface": "Chat Interface", "chatDescription": "Prefer typing? Our guided chat helps you create your will step by step.", "assetManagement": "Asset Management", "assetDescription": "Organize and categorize all your assets—property, investments, digital assets, and more.", "recipientPortal": "Recipient Portal", "recipientDescription": "Secure access for beneficiaries with verification and controlled release of information.", "smartNotifications": "Smart Notifications", "notificationsDescription": "Automated reminders to keep your will updated and notify recipients when needed." },
   "howItWorks": { "title": "How It Works", "subtitle": "Create Your Will in Minutes", "description": "A simple four-step process designed to be completed in under 10 minutes.", "step1Title": "Create Your Account", "step1Description": "Sign up securely with email, phone, or your favorite social account. Your data is protected from day one.", "step2Title": "Record Your Wishes", "step2Description": "Choose audio, video, or chat to express your final wishes. Our AI helps organize and structure everything.", "step3Title": "Assign Recipients", "step3Description": "Add beneficiaries and specify what each person receives. Set conditions and delivery preferences.", "step4Title": "Secure & Share", "step4Description": "Your will is encrypted and stored securely. Recipients are notified when the time comes." },
   "testimonials": {
     "title": "Testimonials",
     "subtitle": "Trusted by Families Everywhere",
-    "description": "See why thousands have chosen Digital Will to secure their legacy.",
+    "description": "See why thousands have chosen Digital Will to secure their will.",
     "testimonial1Name": "Margaret Thompson",
     "testimonial1Role": "Retired Teacher",
     "testimonial1Content": "Digital Will gave me peace of mind I didn't know I was missing. Recording my wishes through video felt so personal and meaningful.",
