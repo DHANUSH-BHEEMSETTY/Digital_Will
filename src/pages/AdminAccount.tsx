@@ -31,11 +31,13 @@ const AdminAccount = () => {
 
   useEffect(() => {
     if (!user?.id) return;
-    supabase
-      .from("profiles")
-      .select("full_name, avatar_url")
-      .eq("user_id", user.id)
-      .maybeSingle()
+    void Promise.resolve(
+      supabase
+        .from("profiles")
+        .select("full_name, avatar_url")
+        .eq("user_id", user.id)
+        .maybeSingle()
+    )
       .then(({ data }) => {
         if (data) {
           setProfile(data);

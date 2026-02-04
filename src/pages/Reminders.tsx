@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
@@ -86,58 +86,53 @@ const Reminders = () => {
     email_notification: true,
   });
 
-  useEffect(() => {
-    if (user) {
-      fetchReminders();
-    }
-  }, [user]);
-
-  const fetchReminders = async () => {
+  const fetchReminders = useCallback(async () => {
     if (!user) return;
-    
+
     setLoading(true);
     try {
       const { data, error } = await supabase
-        .from("reminders" as any)
+        .from("reminders")
         .select("*")
         .eq("user_id", user.id)
         .order("next_reminder_date", { ascending: true });
 
       if (error) {
-        // Check if the error is because the table doesn't exist yet
         const errorMessage = error.message || String(error);
         if (
           errorMessage.includes("relation") ||
           errorMessage.includes("does not exist") ||
           errorMessage.includes("reminders")
         ) {
-          // Table doesn't exist yet - this is fine, just show empty state
           console.log("Reminders table not found - migrations may need to be run");
           setReminders([]);
           return;
         }
-        // For other errors, throw to show the error
         throw error;
       }
-      setReminders((data as unknown as Reminder[]) || []);
-    } catch (error: any) {
-      // Only show error for unexpected issues, not for missing table
-      const errorMessage = error?.message || String(error);
+      setReminders((data as Reminder[]) || []);
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
       if (
         !errorMessage.includes("relation") &&
         !errorMessage.includes("does not exist") &&
         !errorMessage.includes("reminders")
       ) {
-        console.error("Error fetching reminders:", error);
+        console.error("Error fetching reminders:", err);
         toast.error("Failed to load reminders");
       } else {
-        // Table doesn't exist - just set empty array
         setReminders([]);
       }
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    if (user) {
+      fetchReminders();
+    }
+  }, [user, fetchReminders]);
 
   const calculateNextDate = (frequency: string): string => {
     const today = new Date();
@@ -179,7 +174,7 @@ const Reminders = () => {
       if (editingReminder) {
         // Update existing reminder
         const { error } = await supabase
-          .from("reminders" as any)
+          .from("reminders")
           .update({
             title: formData.title,
             description: formData.description || null,
@@ -196,7 +191,7 @@ const Reminders = () => {
       } else {
         // Create new reminder
         const { error } = await supabase
-          .from("reminders" as any)
+          .from("reminders")
           .insert({
             user_id: user.id,
             title: formData.title,
@@ -222,9 +217,9 @@ const Reminders = () => {
         email_notification: true,
       });
       fetchReminders();
-    } catch (error: any) {
-      console.error("Error saving reminder:", error);
-      toast.error(error.message || "Failed to save reminder");
+    } catch (err: unknown) {
+      console.error("Error saving reminder:", err);
+      toast.error(err instanceof Error ? err.message : "Failed to save reminder");
     }
   };
 
@@ -245,23 +240,23 @@ const Reminders = () => {
 
     try {
       const { error } = await supabase
-        .from("reminders" as any)
+        .from("reminders")
         .delete()
         .eq("id", id);
 
       if (error) throw error;
       toast.success("Reminder deleted successfully");
       fetchReminders();
-    } catch (error: any) {
-      console.error("Error deleting reminder:", error);
-      toast.error(error.message || "Failed to delete reminder");
+    } catch (err: unknown) {
+      console.error("Error deleting reminder:", err);
+      toast.error(err instanceof Error ? err.message : "Failed to delete reminder");
     }
   };
 
   const toggleReminder = async (reminder: Reminder) => {
     try {
       const { error } = await supabase
-        .from("reminders" as any)
+        .from("reminders")
         .update({
           is_active: !reminder.is_active,
           updated_at: new Date().toISOString(),
@@ -271,9 +266,9 @@ const Reminders = () => {
       if (error) throw error;
       toast.success(`Reminder ${!reminder.is_active ? "activated" : "deactivated"}`);
       fetchReminders();
-    } catch (error: any) {
-      console.error("Error toggling reminder:", error);
-      toast.error(error.message || "Failed to update reminder");
+    } catch (err: unknown) {
+      console.error("Error toggling reminder:", err);
+      toast.error(err instanceof Error ? err.message : "Failed to update reminder");
     }
   };
 

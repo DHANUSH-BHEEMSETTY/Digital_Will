@@ -223,6 +223,48 @@ export type Database = {
         }
         Relationships: []
       }
+      reminders: {
+        Row: {
+          id: string
+          user_id: string
+          title: string
+          description: string | null
+          reminder_type: string
+          frequency: string
+          next_reminder_date: string
+          is_active: boolean
+          email_notification: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          title: string
+          description?: string | null
+          reminder_type?: string
+          frequency?: string
+          next_reminder_date: string
+          is_active?: boolean
+          email_notification?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          title?: string
+          description?: string | null
+          reminder_type?: string
+          frequency?: string
+          next_reminder_date?: string
+          is_active?: boolean
+          email_notification?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       wills: {
         Row: {
           audio_url: string | null
