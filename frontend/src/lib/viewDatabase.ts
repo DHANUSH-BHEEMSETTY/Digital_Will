@@ -3,7 +3,7 @@
  * Use these functions to see what's saved in your database
  */
 
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/database/client";
 
 export interface DatabaseView {
   authUser: any;

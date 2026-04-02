@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/database/client";
 import { toast } from "sonner";
 import { User, Mail, Calendar, Lock, ArrowLeft, Phone, Camera, Loader2, ChevronRight } from "lucide-react";
 

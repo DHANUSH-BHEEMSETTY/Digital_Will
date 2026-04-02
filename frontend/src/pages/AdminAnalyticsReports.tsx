@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/database/client";
 import { toast } from "sonner";
 import { BarChart3, Loader2, RefreshCw, ChevronRight, TrendingUp, TrendingDown, LogIn, UserPlus, Calendar } from "lucide-react";
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase } from '@/database/client';
 
 const ADMIN_EMAIL_ENV = (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim().toLowerCase();
 

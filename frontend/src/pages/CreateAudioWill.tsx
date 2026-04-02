@@ -16,7 +16,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/database/client";
 import { toast } from "sonner";
 
 const CreateAudioWill = () => {

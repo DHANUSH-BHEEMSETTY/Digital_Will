@@ -15,7 +15,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/database/client";
 import { useTranslation } from "react-i18next";
 
 interface Will {

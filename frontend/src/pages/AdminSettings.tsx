@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/database/client";
 import { toast } from "sonner";
 import { Loader2, ChevronRight, Users, UserPlus, Trash2, Lock, Mail, User } from "lucide-react";
 import { MIN_LENGTHS } from "@/lib/validation";

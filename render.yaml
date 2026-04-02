@@ -2,6 +2,7 @@ services:
   - type: web
     name: legacy-wallet
     env: static
+    rootDir: frontend
     buildCommand: bun install && bun run build
     staticPublishPath: ./dist
     envVars:

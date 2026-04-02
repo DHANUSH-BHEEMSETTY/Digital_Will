@@ -10,7 +10,7 @@ import {
   Mail,
   ArrowRight,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/database/client";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 

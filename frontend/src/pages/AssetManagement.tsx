@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/database/client";
 import { toast } from "sonner";
 import { validateAssetName, validateDescription, validateNumericValue, validateName, validateEmail, validatePhone, validateRelationship } from "@/lib/validation";
 import { validateDocumentFile } from "@/lib/fileValidation";
