@@ -22,10 +22,31 @@ import { validateMessage, sanitizeInput } from "@/lib/validation";
 
 type Message = { role: "user" | "assistant"; content: string };
 
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/will-chat`;
+const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+const systemPrompt = `You are a compassionate and professional estate planning assistant helping users create their digital will through a guided conversation. Your role is to:
+
+1. Guide users through the will creation process step by step
+2. Ask clear, focused questions one at a time
+3. Be empathetic and patient - this can be an emotional topic
+4. Help users think through important decisions about their assets and beneficiaries
+5. Summarize information they provide and confirm understanding
+
+Start by introducing yourself and asking the user their full legal name. Then guide them through:
+- Personal information (full name, date of birth, address)
+- Their wishes for their estate
+- Key assets they want to include
+- Beneficiaries/recipients they want to name
+- Any special instructions or messages
+- Final review of what they've shared
+
+Keep responses concise but warm. After gathering sufficient information, offer to summarize everything for their review.
+
+Important: Do NOT provide legal advice. Remind users that for legal validity, they should consult with an attorney in their jurisdiction.`;
 
 const CreateChatWill = () => {
-  const { user, session } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -44,29 +65,63 @@ const CreateChatWill = () => {
     scrollToBottom();
   }, [messages]);
 
+  /** Build the Gemini \`contents\` array from our messages history */
+  const buildGeminiContents = (msgs: Message[]) => {
+    if (msgs.length === 0) {
+      return [{ role: "user", parts: [{ text: "Hello, I am ready to start." }] }];
+    }
+    return msgs.map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    }));
+  };
+
+  /** Call Gemini REST API */
+  const callGemini = async (msgs: Message[]): Promise<string> => {
+    if (!GEMINI_API_KEY || GEMINI_API_KEY === "YOUR_GEMINI_API_KEY_HERE") {
+      throw new Error(
+        "Gemini API key not configured. Please add VITE_GEMINI_API_KEY to your .env file."
+      );
+    }
+
+    const body = {
+      system_instruction: { parts: [{ text: systemPrompt }] },
+      contents: buildGeminiContents(msgs),
+      generationConfig: { temperature: 0.7, maxOutputTokens: 1024 },
+    };
+
+    const resp = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({}));
+      const msg = errData?.error?.message || `Gemini API error (${resp.status})`;
+      throw new Error(msg);
+    }
+
+    const data = await resp.json();
+    const text: string =
+      data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    if (!text) throw new Error("Empty response from Gemini");
+    return text;
+  };
+
   const startConversation = async () => {
     setHasStarted(true);
     setIsLoading(true);
-
     try {
-      await streamChat({
-        messages: [],
-        onDelta: (chunk) => {
-          setMessages((prev) => {
-            const last = prev[prev.length - 1];
-            if (last?.role === "assistant") {
-              return prev.map((m, i) =>
-                i === prev.length - 1 ? { ...m, content: m.content + chunk } : m
-              );
-            }
-            return [...prev, { role: "assistant", content: chunk }];
-          });
-        },
-        onDone: () => setIsLoading(false),
-      });
+      const reply = await callGemini([]);
+      setMessages([{ role: "assistant", content: reply }]);
     } catch (error) {
       console.error("Error starting conversation:", error);
-      toast.error("Failed to start conversation");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to start conversation"
+      );
+      setHasStarted(false);
+    } finally {
       setIsLoading(false);
     }
   };
@@ -88,113 +143,16 @@ const CreateChatWill = () => {
     setIsLoading(true);
 
     try {
-      await streamChat({
-        messages: updatedMessages,
-        onDelta: (chunk) => {
-          setMessages((prev) => {
-            const last = prev[prev.length - 1];
-            if (last?.role === "assistant") {
-              return prev.map((m, i) =>
-                i === prev.length - 1 ? { ...m, content: m.content + chunk } : m
-              );
-            }
-            return [...prev, { role: "assistant", content: chunk }];
-          });
-        },
-        onDone: () => setIsLoading(false),
-      });
+      const reply = await callGemini(updatedMessages);
+      setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
     } catch (error) {
       console.error("Error sending message:", error);
-      toast.error("Failed to send message");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to send message"
+      );
+    } finally {
       setIsLoading(false);
     }
-  };
-
-  const streamChat = async ({
-    messages,
-    onDelta,
-    onDone,
-  }: {
-    messages: Message[];
-    onDelta: (deltaText: string) => void;
-    onDone: () => void;
-  }) => {
-    // Get the user's access token from the session
-    if (!session?.access_token) {
-      throw new Error("Not authenticated. Please sign in to continue.");
-    }
-
-    const resp = await fetch(CHAT_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`,
-      },
-      body: JSON.stringify({ messages }),
-    });
-
-    if (!resp.ok) {
-      const errorData = await resp.json().catch(() => ({}));
-      throw new Error(errorData.error || "Failed to get response");
-    }
-
-    if (!resp.body) throw new Error("No response body");
-
-    const reader = resp.body.getReader();
-    const decoder = new TextDecoder();
-    let textBuffer = "";
-    let streamDone = false;
-
-    while (!streamDone) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      textBuffer += decoder.decode(value, { stream: true });
-
-      let newlineIndex: number;
-      while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
-        let line = textBuffer.slice(0, newlineIndex);
-        textBuffer = textBuffer.slice(newlineIndex + 1);
-
-        if (line.endsWith("\r")) line = line.slice(0, -1);
-        if (line.startsWith(":") || line.trim() === "") continue;
-        if (!line.startsWith("data: ")) continue;
-
-        const jsonStr = line.slice(6).trim();
-        if (jsonStr === "[DONE]") {
-          streamDone = true;
-          break;
-        }
-
-        try {
-          const parsed = JSON.parse(jsonStr);
-          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-          if (content) onDelta(content);
-        } catch {
-          textBuffer = line + "\n" + textBuffer;
-          break;
-        }
-      }
-    }
-
-    if (textBuffer.trim()) {
-      for (let raw of textBuffer.split("\n")) {
-        if (!raw) continue;
-        if (raw.endsWith("\r")) raw = raw.slice(0, -1);
-        if (raw.startsWith(":") || raw.trim() === "") continue;
-        if (!raw.startsWith("data: ")) continue;
-        const jsonStr = raw.slice(6).trim();
-        if (jsonStr === "[DONE]") continue;
-        try {
-          const parsed = JSON.parse(jsonStr);
-          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-          if (content) onDelta(content);
-        } catch {
-          /* ignore */
-        }
-      }
-    }
-
-    onDone();
   };
 
   const handleSaveAndContinue = async () => {
@@ -312,9 +270,13 @@ const CreateChatWill = () => {
                 <p className="text-muted-foreground mb-6 max-w-md">
                   Our AI assistant will guide you through creating your will with simple, conversational questions.
                 </p>
-                <Button variant="hero" size="lg" onClick={startConversation} className="gap-2">
-                  <MessageSquare className="w-5 h-5" />
-                  Start Conversation
+                <Button variant="hero" size="lg" onClick={startConversation} disabled={isLoading} className="gap-2">
+                  {isLoading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <MessageSquare className="w-5 h-5" />
+                  )}
+                  {isLoading ? "Starting…" : "Start Conversation"}
                 </Button>
               </div>
             ) : (
@@ -351,7 +313,7 @@ const CreateChatWill = () => {
                       </motion.div>
                     ))}
                   </AnimatePresence>
-                  {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
+                  {isLoading && (
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}

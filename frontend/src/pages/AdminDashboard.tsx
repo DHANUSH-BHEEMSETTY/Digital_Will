@@ -320,9 +320,23 @@ const AdminLayout = () => {
     }`;
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row pb-16 md:pb-0 pt-14 md:pt-0">
+      {/* Mobile Top Header */}
+      <header className="md:hidden fixed top-0 w-full z-40 h-14 bg-gradient-to-r from-slate-900 to-slate-800 border-b border-slate-700/50 flex items-center justify-between px-4 shadow-md">
+        <Link to="/admin" className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center ring-1 ring-amber-400/30">
+             <Shield className="w-4 h-4 text-amber-400" />
+          </div>
+          <span className="font-serif font-semibold text-white">Admin Panel</span>
+        </Link>
+        <button onClick={handleSignOut} className="text-slate-300 hover:text-white p-2" title="Sign out">
+          <LogOut className="w-5 h-5" />
+        </button>
+      </header>
+
+      {/* Desktop Sidebar */}
       <aside
-        className="fixed left-0 top-0 bottom-0 z-30 flex flex-col bg-gradient-to-b from-slate-900 to-slate-800 text-slate-100 border-r border-slate-700/50 shadow-xl overflow-hidden transition-[width] duration-200 ease-out"
+        className="hidden md:flex fixed left-0 top-0 bottom-0 z-30 flex-col bg-gradient-to-b from-slate-900 to-slate-800 text-slate-100 border-r border-slate-700/50 shadow-xl overflow-hidden transition-[width] duration-200 ease-out"
         style={{ width: sidebarWidth }}
         onMouseEnter={handleSidebarEnter}
         onMouseLeave={handleSidebarLeave}
@@ -368,7 +382,43 @@ const AdminLayout = () => {
           </div>
         )}
       </aside>
-      <main className="flex-1 overflow-auto bg-muted/20 transition-[margin] duration-200 ease-out" style={{ marginLeft: sidebarWidth }}><Outlet /></main>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="md:hidden fixed bottom-0 w-full z-40 bg-slate-900 border-t border-slate-700/50 flex items-center justify-around pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
+        <Link to="/admin" className={`flex flex-col items-center justify-center w-full py-2 ${isDashboardPage ? "text-amber-400" : "text-slate-400 hover:text-white"}`}>
+          <LayoutDashboard className="w-5 h-5 mb-1" />
+          <span className="text-[10px] font-medium">Overview</span>
+        </Link>
+        <Link to="/admin/users" className={`flex flex-col items-center justify-center w-full py-2 ${isUsersPage ? "text-amber-400" : "text-slate-400 hover:text-white"}`}>
+          <Users className="w-5 h-5 mb-1" />
+          <span className="text-[10px] font-medium">Users</span>
+        </Link>
+        <Link to="/admin/analytics" className={`flex flex-col items-center justify-center w-full py-2 ${isAnalyticsPage ? "text-amber-400" : "text-slate-400 hover:text-white"}`}>
+          <BarChart3 className="w-5 h-5 mb-1" />
+          <span className="text-[10px] font-medium">Reports</span>
+        </Link>
+        <Link to="/admin/account" className={`flex flex-col items-center justify-center w-full py-2 ${isProfilePage ? "text-amber-400" : "text-slate-400 hover:text-white"}`}>
+          <User className="w-5 h-5 mb-1" />
+          <span className="text-[10px] font-medium">Profile</span>
+        </Link>
+      </nav>
+
+      <main
+        className="flex-1 w-full md:w-auto h-full overflow-auto bg-muted/20 transition-[padding] duration-200 ease-out"
+        style={{ paddingLeft: `var(--desktop-pl, 0px)` }}
+      >
+        <div 
+          className="h-full w-full"
+          style={{ "--desktop-pl": `${sidebarWidth}px` } as React.CSSProperties}
+        >
+          <div className="md:hidden h-full">
+            <Outlet />
+          </div>
+          <div className="hidden md:block h-full transition-[padding] duration-200 ease-out" style={{ paddingLeft: sidebarWidth }}>
+            <Outlet />
+          </div>
+        </div>
+      </main>
     </div>
   );
 };

@@ -47,6 +47,7 @@ const Login = () => {
   const [otpSent, setOtpSent] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState(0);
   const [showPasswordHint, setShowPasswordHint] = useState(false);
+  const [signupSuccess, setSignupSuccess] = useState(false);
 
   // Calculate password strength
   const calculatePasswordStrength = (pass: string) => {
@@ -71,6 +72,7 @@ const Login = () => {
     setIsLogin(location.pathname !== "/signup");
     setLoginMethod("email");
     setOtpSent(false);
+    setSignupSuccess(false);
   }, [location.pathname]);
 
   // Redirect if already logged in: wait for admin role check so admin credentials → admin panel, not user panel
@@ -195,7 +197,7 @@ const Login = () => {
           const envAdminEmail = (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim().toLowerCase();
           let isAdminUser = envAdminEmail && loginEmail === envAdminEmail; // fallback: .env admin always → /admin
           if (!isAdminUser) {
-            const { data: adminList } = await supabase.from("admin_emails").select("email").catch(() => ({ data: null }));
+            const { data: adminList } = await supabase.from("admin_emails").select("email");
             isAdminUser = adminList?.some((r) => (r.email ?? "").trim().toLowerCase() === loginEmail) ?? false;
           }
           navigate(isAdminUser ? "/admin" : "/dashboard");
@@ -209,15 +211,7 @@ const Login = () => {
             toast.error(error.message);
           }
         } else {
-          toast.success(t("login.accountCreated"));
-          const signupEmail = email.trim().toLowerCase();
-          const envAdminEmail = (import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim().toLowerCase();
-          let isAdminUser = envAdminEmail && signupEmail === envAdminEmail;
-          if (!isAdminUser) {
-            const { data: adminList } = await supabase.from("admin_emails").select("email").catch(() => ({ data: null }));
-            isAdminUser = adminList?.some((r) => (r.email ?? "").trim().toLowerCase() === signupEmail) ?? false;
-          }
-          navigate(isAdminUser ? "/admin" : "/dashboard");
+          setSignupSuccess(true);
         }
       }
     } catch (err) {
@@ -238,7 +232,7 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left Panel - Form */}
-      <div className="flex-1 flex items-center justify-center p-8">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -255,20 +249,22 @@ const Login = () => {
           </Link>
 
           {/* Header */}
-          <div className="mb-8">
-            <h1 className="heading-section text-foreground mb-2">
-              {isLogin ? t("login.welcomeBack") : t("login.createAccount")}
-            </h1>
-            <p className="text-muted-foreground text-base">
-              {isLogin 
-                ? t("login.signInToManage")
-                : t("login.startSecuring")
-              }
-            </p>
-          </div>
+          {!signupSuccess && (
+            <div className="mb-8">
+              <h1 className="heading-section text-foreground mb-2">
+                {isLogin ? t("login.welcomeBack") : t("login.createAccount")}
+              </h1>
+              <p className="text-muted-foreground text-base">
+                {isLogin 
+                  ? t("login.signInToManage")
+                  : t("login.startSecuring")
+                }
+              </p>
+            </div>
+          )}
 
           {/* Login method toggle - only for Sign In */}
-            {isLogin && (
+            {isLogin && !signupSuccess && (
               <div className="flex gap-2 p-1 rounded-lg bg-secondary/50 mb-6">
                 <button
                   type="button"
@@ -322,6 +318,37 @@ const Login = () => {
                   </Button>
                 )}
               </form>
+            ) : signupSuccess ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="flex flex-col items-center justify-center py-6 text-center"
+              >
+                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6 border border-primary/20">
+                  <Mail className="w-10 h-10 text-primary" />
+                </div>
+                <h3 className="text-2xl font-serif font-semibold text-foreground mb-3">
+                  Check your inbox!
+                </h3>
+                <p className="text-muted-foreground mb-8 text-base leading-relaxed">
+                  We've sent a confirmation link to <br/>
+                  <span className="font-semibold text-foreground text-lg">{email}</span><br/>
+                  Please verify your email address to activate your account.
+                </p>
+                <Button 
+                  onClick={() => {
+                    setIsLogin(true);
+                    setSignupSuccess(false);
+                    navigate("/login");
+                  }}
+                  variant="outline" 
+                  className="w-full gap-2 border-border hover:bg-secondary/80"
+                  size="lg"
+                >
+                  <ArrowRight className="w-5 h-5" />
+                  Return to Sign In
+                </Button>
+              </motion.div>
             ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             {!isLogin && (
@@ -519,8 +546,9 @@ const Login = () => {
             )}
 
           {/* Toggle */}
-          <div className="mt-8 text-center">
-            <div className="relative">
+          {!signupSuccess && (
+            <div className="mt-8 text-center">
+              <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-border"></div>
               </div>
@@ -545,6 +573,7 @@ const Login = () => {
               {isLogin ? "Create Account" : "Sign In"}
             </button>
           </div>
+          )}
         </motion.div>
       </div>
 
